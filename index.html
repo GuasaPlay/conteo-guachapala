@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Conteo Guachapala 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sala de escrutinio, sobrio y exacto, se lee de un vistazo en el teléfono
+   IDEA: el acta de escrutinio y la tabla de cocientes D'Hondt que se pega en la pared
+   PICTURE: los 5 asientos del concejo, cada uno pintado con la lista que lo gana
+   COLOUR and TYPE: verde profundo arriba, blanco abajo, coral para alertas; Inter Tight + Inter
+   LAYOUT: hallazgo arriba, asientos grandes, tabla de cocientes, alcalde, actas, formulario */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1412);--ink:light-dark(#10201c,#e8f0ec);--mut:light-dark(#5a6b66,#9fb0aa);--line:light-dark(#dfe6e3,#24302d);--card:light-dark(#f4f7f5,#151f1c);--hero:#00463c;--lime:#e6f5c8;--coral:#ff6f59}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,6vw,48px);font-weight:800}
+h2{font-size:24px;font-weight:700;margin-bottom:14px}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--hero);color:#fff}
+.hero .sub{color:var(--lime);margin:8px 0 0;font-size:16px}
+.test{display:inline-block;background:var(--coral);color:#fff;border-radius:6px;padding:2px 8px;font-size:13px;font-weight:600;margin-bottom:12px}
+.prog{margin-top:18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.bar{flex:1 1 200px;height:12px;background:rgba(255,255,255,.18);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--lime);transition:width .4s}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+.seats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:22px}
+.seat{border-radius:14px;padding:14px 12px;min-height:132px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;position:relative;box-shadow:inset 0 -6px 0 rgba(0,0,0,.18)}
+.seat.ours{outline:4px solid var(--lime);outline-offset:3px}
+.seat b{font:800 32px/1 "Inter Tight",sans-serif}
+.seat .n{font-size:14px;font-weight:600;line-height:1.25}
+.seat .q{font-size:13px;opacity:.9}
+.verdict{margin-top:20px;font-size:clamp(18px,3vw,22px);font-weight:600;color:var(--lime)}
+.verdict .warn{color:#ffd0c7}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-size:13px;color:var(--mut);font-weight:600}
+th:first-child,td:first-child{text-align:left}
+td.win{font-weight:700;background:light-dark(#e6f5c8,#1e3a2e)}
+tr.ours td:first-child{font-weight:700}
+.dot{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.scroll{overflow-x:auto}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.card{background:var(--card);border-radius:14px;padding:18px}
+.row{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:10px;align-items:center;margin:8px 0}
+.row .t{height:22px;border-radius:5px;background:var(--line);overflow:hidden}
+.row .t i{display:block;height:100%}
+.row span{font-variant-numeric:tabular-nums;font-size:14px;white-space:nowrap}
+.mut{color:var(--mut);font-size:14px}
+.pill{font-size:12px;border-radius:99px;padding:1px 8px;background:var(--line);color:var(--ink)}
+.pill.loc{background:var(--coral);color:#fff}
+form .f{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:10px 0 16px}
+label{display:block;font-size:13px;color:var(--mut)}
+input,select,textarea{font:16px Inter,sans-serif;width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+input:focus,select:focus,button:focus,textarea:focus{outline:3px solid #7fc8a9;outline-offset:1px}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--hero);color:#fff;cursor:pointer}
+button.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.chk{font-size:14px;margin-top:6px}
+.chk.bad{color:var(--coral);font-weight:600}
+details{margin-top:18px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+textarea{min-height:160px;font:13px ui-monospace,monospace}
+@media(max-width:700px){.grid2{grid-template-columns:1fr}.seats{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.seat{min-height:110px;padding:10px 7px}.seat b{font-size:24px}.seat .n{font-size:12px}.seat .q{display:none}}
+@media(max-width:600px){table{font-size:13px}}
+</style>
+</head>
+<body>
+<header class="band hero"><div class="wrap">
+  <span class="test" id="testTag">Datos de prueba: nombres y votos inventados</span>
+  <h1 id="title">Concejales de Guachapala</h1>
+  <p class="sub" id="sub"></p>
+  <div class="prog"><div class="bar"><i id="pbar"></i></div><span id="ptxt"></span></div>
+  <div class="seats" id="seats"></div>
+  <p class="verdict" id="verdict"></p>
+</div></header>
+
+<main>
+<section class="band"><div class="wrap">
+  <h2>Tabla de cocientes (D'Hondt)</h2>
+  <p class="mut">Los votos de cada lista se dividen para 1, 2, 3, 4 y 5. Los 5 cocientes más altos ganan los escaños (resaltados). La última columna dice cuántos votos más necesitaría cada lista para quitar un escaño, si el resto no se mueve.</p>
+  <div class="scroll"><table id="qtab"></table></div>
+  <p class="mut" id="totals"></p>
+  <label style="max-width:320px;margin-top:10px">Nuestra lista
+    <select id="ours"></select></label>
+</div></section>
+
+<section class="band" style="background:var(--card)"><div class="wrap grid2">
+  <div><h2>Alcaldía</h2><div id="alc"></div><p class="mut" id="alcNote"></p></div>
+  <div><h2>Concejales: votos por lista</h2><div id="concBars"></div></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Actas por junta</h2>
+  <div class="scroll"><table id="mtab"></table></div>
+</div></section>
+
+<section class="band" style="background:var(--card)"><div class="wrap">
+  <h2>Cargar o corregir un acta</h2>
+  <form id="frm">
+    <label style="max-width:320px">Junta
+      <select id="fj"></select></label>
+    <h3 style="margin-top:16px;font-size:18px">Participación</h3>
+    <div class="f" id="fp"></div>
+    <h3 style="font-size:18px">Concejales</h3>
+    <div class="f" id="fc"></div>
+    <h3 style="font-size:18px">Alcalde</h3>
+    <div class="f" id="fa"></div>
+    <p class="chk" id="fchk"></p>
+    <div class="btns">
+      <button type="submit">Guardar acta</button>
+      <button type="button" class="ghost" id="fdel">Quitar esta acta</button>
+    </div>
+  </form>
+  <p class="mut">Lo que guardes aquí queda solo en este teléfono o computadora. Para que lo vean los demás, mándame los números por el chat y actualizo la página.</p>
+  <div class="btns" style="margin-top:10px">
+    <button type="button" class="ghost" id="copy">Copiar resumen para enviar</button>
+    <button type="button" class="ghost" id="reset">Borrar cambios locales</button>
+  </div>
+  <p class="mut" id="copyMsg"></p>
+  <details><summary>Cómo se reparten los escaños</summary>
+    <p>En estas seccionales se vota por una sola lista de concejales (lista cerrada). Marcar dos listas anula el voto. Los 5 escaños se reparten con el método D'Hondt sobre los votos válidos de cada lista, y dentro de cada lista entran los candidatos en el orden en que aparecen en la papeleta. Los blancos y nulos no cuentan para el reparto. Si dos cocientes empatan en el último lugar, la página lo marca: ese caso lo resuelve el CNE.</p>
+  </details>
+</div></section>
+</main>
+
+<script>
+{
+const DATA = {
+  prueba: false,
+  actualizado: "29 nov 2026, 18:32",
+  canton: "Guachapala", escanos: 5, nuestra: "GG",
+  listas: [
+    {id:"GG", nombre:"Guachapala Gana (111)", color:"#0a7d5a", cand:["Paula Toledo","Pedro Matute","Maribel Vera","Andrés Juca","Viviana Bermeo"]},
+    {id:"OT", nombre:"ADN (7)", color:"#2f5bd3", cand:["Puesto 1","Puesto 2","Puesto 3","Puesto 4","Puesto 5"]}
+  ],
+  alcaldes: [
+    {id:"CANTOS", nombre:"Paulo Cantos", color:"#0a7d5a"},
+    {id:"LUZURIAGA", nombre:"Jessica Luzuriaga", color:"#2f5bd3"},
+    {id:"DURAN", nombre:"Ximena Durán", color:"#d9480f"},
+    {id:"RUIZ", nombre:"Samantha Ruiz", color:"#8e44ad"},
+    {id:"PENA", nombre:"Katherine Peña", color:"#b58a00"},
+    {id:"OTROS", nombre:"Otros sin detalle", color:"#9aa5a1"}
+  ],
+  juntas: ["Mesa 1 V","Mesa 1 M","Mesa 2 V","Mesa 2 M","Mesa 3 V","Mesa 3 M","Mesa 4 V","Mesa 4 M","Mesa 5 M","Sacre 1 V","Sacre 1 M"],
+  actas: {
+    "Mesa 1 V":{emp:350,suf:295},
+    "Mesa 1 M":{suf:303},
+    "Mesa 2 V":{emp:350,suf:274},
+    "Mesa 2 M":{suf:293},
+    "Mesa 3 V":{emp:354,suf:308},
+    "Mesa 3 M":{emp:350,suf:285},
+    "Mesa 4 V":{emp:287,suf:237,a:{CANTOS:176,LUZURIAGA:29,DURAN:0,RUIZ:0,PENA:0,OTROS:7},ab:5,an:20},
+    "Mesa 4 M":{emp:350,suf:295},
+    "Mesa 5 M":{emp:158,suf:121,a:{CANTOS:95,LUZURIAGA:15,DURAN:2,RUIZ:0,PENA:0,OTROS:0},ab:2,an:7},
+    "Sacre 1 V":{suf:52,a:{CANTOS:41,LUZURIAGA:5,DURAN:1,RUIZ:1,PENA:0},ab:1,an:3,c:{GG:33,OT:8},cb:8,cn:3},
+    "Sacre 1 M":{suf:55,a:{CANTOS:46,LUZURIAGA:5,DURAN:0,RUIZ:1,PENA:0},ab:0,an:3,c:{GG:39,OT:10},cb:4,cn:2}
+  }
+};
+
+const KEY = "conteo-guachapala-2026";
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = n => Number(n).toLocaleString("es-EC");
+const fq = n => Number(n).toLocaleString("es-EC",{maximumFractionDigits:1});
+const $ = id => document.getElementById(id);
+const L = DATA.listas, S = DATA.escanos;
+const lname = id => (L.find(l=>l.id===id)||{nombre:id}).nombre;
+const lcol = id => (L.find(l=>l.id===id)||{color:"#888"}).color;
+
+let local = {actas:{}, ours:null};
+try { const r = localStorage.getItem(KEY); if (r) local = Object.assign(local, JSON.parse(r)); } catch(e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(local)); } catch(e) {} };
+const actas = () => Object.assign({}, DATA.actas, local.actas);
+const ours = () => local.ours || DATA.nuestra;
+
+function tot(key) {
+  const A = actas(), t = {}; let b=0, n=0;
+  const ids = key==="c" ? L.map(l=>l.id) : DATA.alcaldes.map(a=>a.id);
+  ids.forEach(i => t[i]=0);
+  Object.values(A).forEach(m => { ids.forEach(i => t[i] += +(m[key]?.[i]||0)); b += +(m[key+"b"]||0); n += +(m[key+"n"]||0); });
+  return {t, b, n};
+}
+
+function dhondt(v) {
+  const q = [];
+  L.forEach(l => { for (let d=1; d<=S; d++) q.push({id:l.id, d, q:v[l.id]/d, v:v[l.id]}); });
+  q.sort((a,b) => b.q-a.q || b.v-a.v);
+  const won = q.slice(0,S).filter(x=>x.q>0), seats = {};
+  L.forEach(l => seats[l.id]=0); won.forEach(x => seats[x.id]++);
+  const last = q[S-1], next = q[S];
+  const tie = last && next && last.q>0 && Math.abs(last.q-next.q)<1e-9;
+  return {seats, won, q, last, next, tie};
+}
+function needed(v, id) {
+  const base = dhondt(v).seats[id];
+  if (base >= S) return null;
+  let lo = 0, hi = Object.values(v).reduce((a,b)=>a+b,0)*S + 10;
+  while (lo < hi) { const m = (lo+hi)>>1; const w = Object.assign({}, v, {[id]: v[id]+m}); if (dhondt(w).seats[id] > base) hi = m; else lo = m+1; }
+  return lo;
+}
+
+function render() {
+  const A = actas(), all = DATA.juntas.length, doneC = DATA.juntas.filter(j=>A[j]?.c).length, doneA = DATA.juntas.filter(j=>A[j]?.a).length;
+  let suf=0, sufE=0, emp=0; DATA.juntas.forEach(j=>{const m=A[j]; if(!m) return; suf+=+(m.suf||0); if(m.emp){emp+=+m.emp; sufE+=+(m.suf||0);} });
+  $("testTag").style.display = DATA.prueba ? "" : "none";
+  $("title").textContent = "Concejales urbanos de " + DATA.canton;
+  $("sub").textContent = S + " escaños · lista cerrada · método D'Hondt · corte " + DATA.actualizado + "";
+  $("pbar").style.width = (all ? doneC/all*100 : 0) + "%";
+  $("ptxt").textContent = `Concejales: ${doneC} de ${all} juntas · Alcalde: ${doneA} de ${all} · Votantes: ${fmt(suf)}` + (emp ? ` · Participación ${fq(sufE/emp*100)} %` : "");
+
+  const C = tot("c"), v = C.t, R = dhondt(v), val = Object.values(v).reduce((a,b)=>a+b,0), o = ours();
+  const cnt = {};
+  $("seats").innerHTML = R.won.map((x,i) => {
+    cnt[x.id] = (cnt[x.id]||0)+1;
+    const l = L.find(z=>z.id===x.id), who = l.cand[cnt[x.id]-1] || ("Puesto " + cnt[x.id]);
+    return `<div class="seat${x.id===o?" ours":""}" style="background:${esc(l.color)}"><b>${i+1}</b><div><div class="n">${esc(l.nombre)}<br>${esc(who)}</div><div class="q">cociente ${fq(x.q)}</div></div></div>`;
+  }).join("") + Array.from({length:S-R.won.length},(_,i)=>`<div class="seat" style="background:rgba(255,255,255,.12)"><b>${R.won.length+i+1}</b><div class="n">sin datos</div></div>`).join("");
+
+  const mine = R.seats[o]||0, need = needed(v,o);
+  let lose = "";
+  if (mine>0 && R.next) {
+    const lastMine = R.won.filter(x=>x.id===o).pop();
+    const rival = R.next.id !== o ? R.next.id : null;
+    if (rival) { const gap = Math.floor(lastMine.q*R.next.d) - v[rival] + 1; lose = ` Su último escaño lo amenaza ${esc(lname(rival))}, que necesita unos ${fmt(Math.max(gap,0))} votos más.`; }
+  }
+  $("verdict").innerHTML = val ? `${esc(lname(o))} lleva ${mine} de ${S} escaños.` + (need!=null ? ` Le faltan ${fmt(need)} votos para el siguiente.` : "") + lose + (R.tie ? ` <span class="warn">Hay empate en el último cociente.</span>` : "") : "Todavía no llegan votos de concejales.";
+
+  $("qtab").innerHTML = `<thead><tr><th>Lista</th><th>Votos</th><th>%</th>${Array.from({length:S},(_,i)=>`<th>÷${i+1}</th>`).join("")}<th>Escaños</th><th>Para +1</th></tr></thead><tbody>` +
+    [...L].sort((a,b)=>v[b.id]-v[a.id]).map(l => {
+      const wonD = R.won.filter(x=>x.id===l.id).map(x=>x.d), n = needed(v,l.id);
+      return `<tr class="${l.id===o?"ours":""}"><td><span class="dot" style="background:${esc(l.color)}"></span>${esc(l.nombre)}</td><td>${fmt(v[l.id])}</td><td>${val?fq(v[l.id]/val*100):0}%</td>` +
+        Array.from({length:S},(_,i)=>`<td class="${wonD.includes(i+1)?"win":""}">${fq(v[l.id]/(i+1))}</td>`).join("") +
+        `<td><b>${R.seats[l.id]}</b></td><td>${n==null?"—":fmt(n)}</td></tr>`;
+    }).join("") + "</tbody>";
+  const sufr = val + C.b + C.n;
+  $("totals").textContent = `Válidos ${fmt(val)} · Blancos ${fmt(C.b)} · Nulos ${fmt(C.n)} · Sufragantes ${fmt(sufr)}` + (R.last ? ` · Último cociente que entra: ${fq(R.last.q)} (${lname(R.last.id)}); el siguiente: ${R.next?fq(R.next.q)+" ("+lname(R.next.id)+")":"—"}` : "");
+
+  $("ours").innerHTML = L.map(l=>`<option value="${esc(l.id)}"${l.id===o?" selected":""}>${esc(l.nombre)}</option>`).join("");
+
+  const max = Math.max(1,...Object.values(v));
+  $("concBars").innerHTML = [...L].sort((a,b)=>v[b.id]-v[a.id]).map(l=>`<div class="row"><span>${esc(l.nombre)}</span><div class="t"><i style="width:${v[l.id]/max*100}%;background:${esc(l.color)}"></i></div><span>${fmt(v[l.id])} · ${val+C.b?fq(v[l.id]/(val+C.b)*100):0}%</span></div>`).join("") + `<p class="mut">Porcentajes sobre válidos + blancos. El reparto de escaños usa solo los votos de cada lista.</p>`;
+
+  const Al = tot("a"), av = Al.t, aval = Object.values(av).reduce((a,b)=>a+b,0), amax = Math.max(1,...Object.values(av));
+  const ar = [...DATA.alcaldes].sort((a,b)=>av[b.id]-av[a.id]);
+  const abase = aval + Al.b;
+  $("alc").innerHTML = ar.map(a=>`<div class="row"><span>${esc(a.nombre)}</span><div class="t"><i style="width:${av[a.id]/amax*100}%;background:${esc(a.color||lcol(a.id))}"></i></div><span>${fmt(av[a.id])} · ${abase?fq(av[a.id]/abase*100):0}%</span></div>`).join("") + `<div class="row"><span>Blancos</span><div class="t"><i style="width:${Al.b/amax*100}%;background:#c9d1ce"></i></div><span>${fmt(Al.b)} · ${abase?fq(Al.b/abase*100):0}%</span></div>`;
+  $("alcNote").textContent = aval && ar.length>1 ? `Va adelante ${ar[0].nombre} por ${fmt(av[ar[0].id]-av[ar[1].id])} votos. Porcentajes sobre válidos + blancos (${fmt(abase)}). Nulos ${fmt(Al.n)}. Conteo parcial de veedores, no oficial.` : "";
+
+  const cell = x => x==null ? "<td class=mut>—</td>" : `<td>${fmt(x)}</td>`;
+  $("mtab").innerHTML = `<thead><tr><th>Junta</th><th>Empadr.</th><th>Votantes</th><th>%</th><th>Cantos</th>${L.map(l=>`<th>${esc(l.nombre)}</th>`).join("")}<th></th></tr></thead><tbody>` +
+    DATA.juntas.map(j => { const m = A[j]||{};
+      return `<tr><td>${esc(j)} ${local.actas[j]?'<span class="pill loc">local</span>':""}</td>${cell(m.emp)}${cell(m.suf)}<td>${m.emp&&m.suf?fq(m.suf/m.emp*100)+" %":"—"}</td>${cell(m.a?.CANTOS)}${L.map(l=>cell(m.c?.[l.id])).join("")}<td><button type="button" class="ghost" data-j="${esc(j)}">${A[j]?"Editar":"Cargar"}</button></td></tr>`;
+    }).join("") + "</tbody>";
+}
+
+function fillForm(j) {
+  const m = actas()[j] || {c:{},a:{}};
+  $("fj").value = j;
+  $("fp").innerHTML = `<label>Empadronados<input type="number" min="0" inputmode="numeric" id="emp" value="${m.emp??""}"></label><label>Votantes (firmas)<input type="number" min="0" inputmode="numeric" id="suf" value="${m.suf??""}"></label>`;
+  $("fc").innerHTML = L.map(l=>`<label>${esc(l.nombre)}<input type="number" min="0" inputmode="numeric" id="c_${esc(l.id)}" value="${m.c?.[l.id]??""}"></label>`).join("") +
+    `<label>Blancos<input type="number" min="0" inputmode="numeric" id="cb" value="${m.cb??""}"></label><label>Nulos<input type="number" min="0" inputmode="numeric" id="cn" value="${m.cn??""}"></label>`;
+  $("fa").innerHTML = DATA.alcaldes.map(a=>`<label>${esc(a.nombre)}<input type="number" min="0" inputmode="numeric" id="a_${esc(a.id)}" value="${m.a?.[a.id]??""}"></label>`).join("") +
+    `<label>Blancos<input type="number" min="0" inputmode="numeric" id="ab" value="${m.ab??""}"></label><label>Nulos<input type="number" min="0" inputmode="numeric" id="an" value="${m.an??""}"></label>`;
+  check();
+}
+const num = id => Math.max(0, parseInt($(id)?.value,10)||0);
+const has = ids => ids.some(id => ($(id)?.value||"").trim()!=="");
+function readForm() {
+  const m = {}, ci = L.map(l=>"c_"+l.id).concat(["cb","cn"]), ai = DATA.alcaldes.map(x=>"a_"+x.id).concat(["ab","an"]);
+  if (has(["emp"])) m.emp = num("emp"); if (has(["suf"])) m.suf = num("suf");
+  if (has(ci)) { m.c = {}; L.forEach(l=>m.c[l.id]=num("c_"+l.id)); m.cb=num("cb"); m.cn=num("cn"); }
+  if (has(ai)) { m.a = {}; DATA.alcaldes.forEach(x=>m.a[x.id]=num("a_"+x.id)); m.ab=num("ab"); m.an=num("an"); }
+  return m;
+}
+function check() {
+  const m = readForm(), sc = m.c ? Object.values(m.c).reduce((x,y)=>x+y,0)+m.cb+m.cn : null, sa = m.a ? Object.values(m.a).reduce((x,y)=>x+y,0)+m.ab+m.an : null;
+  const bad = (sc!=null && m.suf!=null && sc!==m.suf) || (sa!=null && m.suf!=null && sa!==m.suf) || (sc!=null && sa!=null && sc!==sa);
+  const el = $("fchk"); el.textContent = `Votantes: ${m.suf!=null?fmt(m.suf):"—"} · Suma concejales: ${sc!=null?fmt(sc):"—"} · Suma alcalde: ${sa!=null?fmt(sa):"—"}` + (bad ? " · No cuadra con los votantes, revisa el acta" : "");
+  el.className = "chk" + (bad ? " bad" : "");
+}
+
+$("fj").innerHTML = DATA.juntas.map(j=>`<option>${esc(j)}</option>`).join("");
+$("fj").addEventListener("change", e => fillForm(e.target.value));
+$("frm").addEventListener("input", check);
+$("frm").addEventListener("submit", e => { e.preventDefault(); local.actas[$("fj").value] = readForm(); save(); render(); $("copyMsg").textContent = "Acta " + $("fj").value + " guardada en este equipo."; });
+$("fdel").addEventListener("click", () => { delete local.actas[$("fj").value]; save(); render(); fillForm($("fj").value); });
+$("mtab").addEventListener("click", e => { const b = e.target.closest("button[data-j]"); if (!b) return; fillForm(b.dataset.j); $("frm").scrollIntoView({behavior:"smooth"}); });
+$("ours").addEventListener("change", e => { local.ours = e.target.value; save(); render(); });
+$("reset").addEventListener("click", () => { local = {actas:{}, ours:null}; save(); render(); fillForm($("fj").value); $("copyMsg").textContent = "Cambios locales borrados."; });
+$("copy").addEventListener("click", async () => {
+  const A = local.actas, ks = Object.keys(A);
+  if (!ks.length) { $("copyMsg").textContent = "No hay actas cargadas en este equipo."; return; }
+  const txt = ks.map(j => { const m=A[j]; return `${j}: votantes=${m.suf??"-"} empadronados=${m.emp??"-"}` + (m.c?` | concejales ${L.map(l=>l.nombre+"="+m.c[l.id]).join(" ")} blancos=${m.cb} nulos=${m.cn}`:"") + (m.a?` | alcalde ${DATA.alcaldes.map(a=>a.nombre+"="+m.a[a.id]).join(" ")} blancos=${m.ab} nulos=${m.an}`:""); }).join("\n");
+  try { await navigator.clipboard.writeText(txt); $("copyMsg").textContent = "Copiado. Pégalo en el chat."; }
+  catch(err) { $("copyMsg").textContent = txt; }
+});
+
+render(); fillForm(DATA.juntas[0]);
+}
+</script>
+</body>
+</html>
