@@ -34,6 +34,15 @@ h2{font-size:24px;font-weight:700;margin-bottom:14px}
 .seat b{font:800 32px/1 "Inter Tight",sans-serif}
 .seat .n{font-size:14px;font-weight:600;line-height:1.25}
 .seat .q{font-size:13px;opacity:.9}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 12px}
+.kpi{background:rgba(255,255,255,.09);border-radius:16px;padding:18px 18px 16px}
+.kpi .l{font-size:14px;color:var(--lime);font-weight:600}
+.kpi .big{font:800 clamp(36px,8vw,56px)/1 "Inter Tight",sans-serif;margin:10px 0 6px}
+.kpi .who{font-size:19px;font-weight:700}
+.kpi .s{font-size:15px;opacity:.92;margin-top:6px}
+.kpi ol{margin:8px 0 0;padding-left:22px;font-size:15px;line-height:1.5}
+.kpi .f{font-size:13px;opacity:.75;margin-top:10px}
+@media(max-width:700px){.kpis{grid-template-columns:1fr}}
 .verdict{margin-top:20px;font-size:clamp(18px,3vw,22px);font-weight:600;color:var(--lime)}
 .verdict .warn{color:#ffd0c7}
 table{border-collapse:collapse;width:100%;font-size:15px}
@@ -70,12 +79,11 @@ textarea{min-height:160px;font:13px ui-monospace,monospace}
 </head>
 <body>
 <header class="band hero"><div class="wrap">
-  <span class="test" id="testTag">Datos de prueba: nombres y votos inventados</span>
-  <h1 id="title">Concejales de Guachapala</h1>
   <p class="sub" id="sub"></p>
-  <div class="prog"><div class="bar"><i id="pbar"></i></div><span id="ptxt"></span></div>
-  <div class="seats" id="seats"></div>
-  <p class="verdict" id="verdict"></p>
+  <h1>Conteo Guachapala Gana</h1>
+  <div class="kpis"><div class="kpi" id="kAlc"></div><div class="kpi" id="kCon"></div></div>
+  <p class="sub" id="ptxt"></p>
+  <span hidden id="testTag"></span><i hidden id="pbar"></i><div hidden id="seats"></div><p hidden id="verdict"></p><span hidden id="title"></span>
 </div></header>
 
 <main>
@@ -131,7 +139,7 @@ textarea{min-height:160px;font:13px ui-monospace,monospace}
 {
 const DATA = {
   prueba: false,
-  actualizado: "29 nov 2026, 18:55",
+  actualizado: "29 nov 2026, 19:07",
   canton: "Guachapala", escanos: 5, nuestra: "GG",
   listas: [
     {id:"GG", nombre:"Guachapala Gana (111)", color:"#0a7d5a", cand:["Paula Toledo","Pedro Matute","Maribel Vera","Andrés Juca","Viviana Bermeo"]},
@@ -147,12 +155,12 @@ const DATA = {
   ],
   juntas: ["Mesa 1 V","Mesa 1 M","Mesa 2 V","Mesa 2 M","Mesa 3 V","Mesa 3 M","Mesa 4 V","Mesa 4 M","Mesa 5 M","Sacre 1 V","Sacre 1 M"],
   actas: {
-    "Mesa 1 V":{emp:350,suf:295},
+    "Mesa 1 V":{emp:350,suf:295,a:{CANTOS:202,LUZURIAGA:35,DURAN:6,RUIZ:6,PENA:8,OTROS:0},ab:6,an:38},
     "Mesa 1 M":{suf:303,a:{CANTOS:208,LUZURIAGA:40,DURAN:4,RUIZ:2,PENA:1,OTROS:0},ab:10,an:38},
-    "Mesa 2 V":{emp:350,suf:274},
+    "Mesa 2 V":{emp:350,suf:274,c:{GG:157,OT:79},cb:9,cn:28},
     "Mesa 2 M":{suf:293,a:{CANTOS:206,LUZURIAGA:44,DURAN:3,RUIZ:3,PENA:9,OTROS:0},ab:4,an:24},
     "Mesa 3 V":{emp:354,suf:308},
-    "Mesa 3 M":{emp:350,suf:285},
+    "Mesa 3 M":{emp:350,suf:285,a:{CANTOS:192,LUZURIAGA:49,DURAN:4,RUIZ:6,PENA:3,OTROS:0},ab:7,an:24},
     "Mesa 4 V":{emp:287,suf:237,a:{CANTOS:176,LUZURIAGA:29,DURAN:0,RUIZ:0,PENA:0,OTROS:7},ab:5,an:20,c:{GG:149,OT:48},cb:11,cn:28},
     "Mesa 4 M":{emp:350,suf:295,a:{CANTOS:216,LUZURIAGA:38,DURAN:1,RUIZ:6,PENA:2,OTROS:0},ab:6,an:27},
     "Mesa 5 M":{emp:158,suf:121,a:{CANTOS:95,LUZURIAGA:15,DURAN:2,RUIZ:0,PENA:0,OTROS:0},ab:2,an:7},
@@ -207,9 +215,9 @@ function render() {
   let suf=0, sufE=0, emp=0; DATA.juntas.forEach(j=>{const m=A[j]; if(!m) return; suf+=+(m.suf||0); if(m.emp){emp+=+m.emp; sufE+=+(m.suf||0);} });
   $("testTag").style.display = DATA.prueba ? "" : "none";
   $("title").textContent = "Concejales urbanos de " + DATA.canton;
-  $("sub").textContent = S + " escaños · lista cerrada · método D'Hondt · corte " + DATA.actualizado + "";
+  $("sub").textContent = "Corte " + DATA.actualizado + " · datos de delegados, no oficiales";
   $("pbar").style.width = (all ? doneC/all*100 : 0) + "%";
-  $("ptxt").textContent = `Concejales: ${doneC} de ${all} juntas · Alcalde: ${doneA} de ${all} · Votantes: ${fmt(suf)}` + (emp ? ` · Participación ${fq(sufE/emp*100)} %` : "");
+  $("ptxt").textContent = `Votantes reportados: ${fmt(suf)}` + (emp ? ` · Participación ${fq(sufE/emp*100)} %` : "");
 
   const C = tot("c"), v = C.t, R = dhondt(v), val = Object.values(v).reduce((a,b)=>a+b,0), o = ours();
   const cnt = {};
@@ -249,10 +257,17 @@ function render() {
   $("alc").innerHTML = ar.map(a=>`<div class="row"><span>${esc(a.nombre)}</span><div class="t"><i style="width:${av[a.id]/amax*100}%;background:${esc(a.color||lcol(a.id))}"></i></div><span>${fmt(av[a.id])} · ${abase?fq(av[a.id]/abase*100):0}%</span></div>`).join("") + `<div class="row"><span>Blancos</span><div class="t"><i style="width:${Al.b/amax*100}%;background:#c9d1ce"></i></div><span>${fmt(Al.b)} · ${abase?fq(Al.b/abase*100):0}%</span></div>`;
   $("alcNote").textContent = aval && ar.length>1 ? `Va adelante ${ar[0].nombre} por ${fmt(av[ar[0].id]-av[ar[1].id])} votos. Porcentajes sobre válidos + blancos (${fmt(abase)}). Nulos ${fmt(Al.n)}. Conteo parcial de veedores, no oficial.` : "";
 
+  const top = ar[0], sec = ar[1];
+  $("kAlc").innerHTML = aval ? `<div class="l">Alcalde · ${doneA} de ${all} mesas</div><div class="big">${abase?fq(av[top.id]/abase*100):0} %</div><div class="who">${esc(top.nombre)}</div><div class="s">${fmt(av[top.id])} votos · ventaja de ${fmt(av[top.id]-av[sec.id])}</div><div class="s">2.º ${esc(sec.nombre)}: ${abase?fq(av[sec.id]/abase*100):0} %</div>` : `<div class="l">Alcalde</div><div class="s">Sin datos todavía</div>`;
+  const myL = L.find(l=>l.id===o), entra = myL.cand.slice(0, mine);
+  const others = L.filter(l=>l.id!==o).map(l=>`${esc(l.nombre)}: ${R.seats[l.id]}`).join(" · ");
+  $("kCon").innerHTML = val ? `<div class="l">Concejales urbanos · ${doneC} de ${all} mesas</div><div class="big">${mine} de ${S}</div><div class="who">${esc(myL.nombre)}</div><ol>${entra.map(n=>`<li>${esc(n)}</li>`).join("")}</ol><div class="s">${others}</div><div class="f">${val+C.b?fq(v[o]/(val+C.b)*100):0} % de los votos${R.tie?" · empate en el último puesto":""}</div>` : `<div class="l">Concejales urbanos</div><div class="s">Sin datos todavía</div>`;
   const cell = x => x==null ? "<td class=mut>—</td>" : `<td>${fmt(x)}</td>`;
   $("mtab").innerHTML = `<thead><tr><th>Junta</th><th>Empadr.</th><th>Votantes</th><th>%</th><th>Cantos</th>${L.map(l=>`<th>${esc(l.nombre)}</th>`).join("")}<th></th></tr></thead><tbody>` +
     DATA.juntas.map(j => { const m = A[j]||{};
-      return `<tr><td>${esc(j)} ${local.actas[j]?'<span class="pill loc">local</span>':""}</td>${cell(m.emp)}${cell(m.suf)}<td>${m.emp&&m.suf?fq(m.suf/m.emp*100)+" %":"—"}</td>${cell(m.a?.CANTOS)}${L.map(l=>cell(m.c?.[l.id])).join("")}<td><button type="button" class="ghost" data-j="${esc(j)}">${A[j]?"Editar":"Cargar"}</button></td></tr>`;
+      const sc = m.c ? Object.values(m.c).reduce((x,y)=>x+y,0)+(+m.cb||0)+(+m.cn||0) : null, sa = m.a ? Object.values(m.a).reduce((x,y)=>x+y,0)+(+m.ab||0)+(+m.an||0) : null;
+      const bad = m.suf!=null && ((sc!=null && sc!==m.suf) || (sa!=null && sa!==m.suf));
+      return `<tr><td>${esc(j)} ${local.actas[j]?'<span class="pill loc">local</span>':""}${bad?' <span class="pill loc">no cuadra</span>':""}</td>${cell(m.emp)}${cell(m.suf)}<td>${m.emp&&m.suf?fq(m.suf/m.emp*100)+" %":"—"}</td>${cell(m.a?.CANTOS)}${L.map(l=>cell(m.c?.[l.id])).join("")}<td><button type="button" class="ghost" data-j="${esc(j)}">${A[j]?"Editar":"Cargar"}</button></td></tr>`;
     }).join("") + "</tbody>";
 }
 
