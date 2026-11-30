@@ -139,7 +139,7 @@ textarea{min-height:160px;font:13px ui-monospace,monospace}
 {
 const DATA = {
   prueba: false,
-  actualizado: "29 nov 2026, 19:59",
+  actualizado: "29 nov 2026, 20:08",
   canton: "Guachapala", escanos: 5, nuestra: "GG",
   listas: [
     {id:"GG", nombre:"Guachapala Gana (111)", color:"#0a7d5a", cand:["Paula Toledo","Pedro Matute","Maribel Vera","Andrés Juca","Viviana Bermeo"]},
@@ -249,12 +249,12 @@ function render() {
   $("ours").innerHTML = L.map(l=>`<option value="${esc(l.id)}"${l.id===o?" selected":""}>${esc(l.nombre)}</option>`).join("");
 
   const max = Math.max(1,...Object.values(v));
-  $("concBars").innerHTML = [...L].sort((a,b)=>v[b.id]-v[a.id]).map(l=>`<div class="row"><span>${esc(l.nombre)}</span><div class="t"><i style="width:${v[l.id]/max*100}%;background:${esc(l.color)}"></i></div><span>${fmt(v[l.id])} · ${val+C.b?fq(v[l.id]/(val+C.b)*100):0}%</span></div>`).join("") + `<p class="mut">Porcentajes sobre válidos + blancos. El reparto de escaños usa solo los votos de cada lista.</p>`;
+  $("concBars").innerHTML = [...L].sort((a,b)=>v[b.id]-v[a.id]).map(l=>`<div class="row"><span>${esc(l.nombre)}</span><div class="t"><i style="width:${v[l.id]/max*100}%;background:${esc(l.color)}"></i></div><span>${fmt(v[l.id])} · ${val+C.b?fq(v[l.id]/(val+C.b)*100):0}%</span></div>`).join("") + `<div class="row"><span>Blancos</span><div class="t"><i style="width:${C.b/max*100}%;background:#c9d1ce"></i></div><span>${fmt(C.b)} · ${val+C.b?fq(C.b/(val+C.b)*100):0}%</span></div><div class="row"><span>Nulos</span><div class="t"></div><span>${fmt(C.n)}</span></div><p class="mut">Porcentajes sobre válidos + blancos. Los nulos no entran en el porcentaje. El reparto de escaños usa solo los votos de cada lista.</p>`;
 
   const Al = tot("a"), av = Al.t, aval = Object.values(av).reduce((a,b)=>a+b,0), amax = Math.max(1,...Object.values(av));
   const ar = [...DATA.alcaldes].sort((a,b)=>av[b.id]-av[a.id]);
   const abase = aval + Al.b;
-  $("alc").innerHTML = ar.map(a=>`<div class="row"><span>${esc(a.nombre)}</span><div class="t"><i style="width:${av[a.id]/amax*100}%;background:${esc(a.color||lcol(a.id))}"></i></div><span>${fmt(av[a.id])} · ${abase?fq(av[a.id]/abase*100):0}%</span></div>`).join("") + `<div class="row"><span>Blancos</span><div class="t"><i style="width:${Al.b/amax*100}%;background:#c9d1ce"></i></div><span>${fmt(Al.b)} · ${abase?fq(Al.b/abase*100):0}%</span></div>`;
+  $("alc").innerHTML = ar.map(a=>`<div class="row"><span>${esc(a.nombre)}</span><div class="t"><i style="width:${av[a.id]/amax*100}%;background:${esc(a.color||lcol(a.id))}"></i></div><span>${fmt(av[a.id])} · ${abase?fq(av[a.id]/abase*100):0}%</span></div>`).join("") + `<div class="row"><span>Blancos</span><div class="t"><i style="width:${Al.b/amax*100}%;background:#c9d1ce"></i></div><span>${fmt(Al.b)} · ${abase?fq(Al.b/abase*100):0}%</span></div><div class="row"><span>Nulos</span><div class="t"></div><span>${fmt(Al.n)}</span></div>`;
   $("alcNote").textContent = aval && ar.length>1 ? `Va adelante ${ar[0].nombre} por ${fmt(av[ar[0].id]-av[ar[1].id])} votos. Porcentajes sobre válidos + blancos (${fmt(abase)}). Nulos ${fmt(Al.n)}. Conteo parcial de veedores, no oficial.` : "";
 
   const top = ar[0], sec = ar[1];
